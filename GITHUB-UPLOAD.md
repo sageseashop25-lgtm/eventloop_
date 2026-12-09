@@ -2,7 +2,7 @@
 
 ## Download and extract
 
-Download `EventLoop-GitHub-Ready.zip` and extract it into a new folder. This archive places `package.json`, `package-lock.json`, `src/`, `shared/`, `server/` and `public/` together at the repository root. It includes the genuine YOLO26n ONNX model and its checksum metadata. Matching browser runtime files are copied automatically during the build.
+Download the latest `EventLoop-AI-5G-Prototype.zip` and extract it into a new folder, or clone this repository. The source places `package.json`, `package-lock.json`, `src/`, `shared/`, `server/`, `functions/` and `public/` together at the repository root. It includes the genuine YOLO26n ONNX model and its checksum metadata. Matching browser runtime files are copied automatically during the build.
 
 The archive excludes `node_modules`, generated `dist`, runtime state, Git history, QA screenshots and actual environment files. `.env.example` is an example only. A repository-ready `.gitignore` is included.
 
@@ -49,6 +49,10 @@ In https://dash.cloudflare.com, open **Workers & Pages → Create application**,
 | Environment variable | `NODE_VERSION=22` |
 
 Deploy, then visit `/#/camera`, upload a labeled photo, select the decoded batch and click **Run detection**. Confirm actual quantities manually before saving. Camera capture requires permission and HTTPS. Photo upload does not require camera permission.
+
+### Optional Cloudflare AI instructions
+
+Retain root `functions/api/assist.js` and `public/_routes.json`. In the Pages project's **Settings → Bindings**, add a **Workers AI** binding with variable name **`AI`**, then redeploy to the intended environment. Without the binding, the assistant uses a clearly labeled offline checklist. Genuine browser YOLO does not require this binding. Cloudflare Pages does not run the Node shared-state/SSE server; use an HTTPS Node-capable deployment for crew-to-administrator exchange. See [`AI-5G-DEMO.md`](AI-5G-DEMO.md) for the full rehearsal and limitations.
 
 ## This repository
 

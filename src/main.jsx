@@ -5,6 +5,8 @@ import './style.css';
 import './map-fix.css';
 import './readability.css';
 import './vision.css';
+import './assistance.css';
+import './prototype.css';
 import {initialize} from './store';
 class ErrorBoundary extends React.Component {
  constructor(props){super(props);this.state={failed:false};}

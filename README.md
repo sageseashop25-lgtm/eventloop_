@@ -32,7 +32,9 @@ npm run dev
 
 | Screen | Working behavior |
 |---|---|
-| Overview | Schematic locations, interactive map markers, shortages, batch-level chair slots, movement feed |
+| Overview | Schematic locations, interactive map markers, shortages, batch-level chair slots, movement feed, live MYT date/time |
+| AI + 5G demonstration | Real saved YOLO output, grounded next actions, live shared-session stream, actual HTTP probes and peer ACK checks; no fabricated radio measurement |
+| Operations assistant | Numbered actions, owners, stop conditions, actual pending YOLO-review context; optional genuine Workers AI briefing with labeled checklist fallback |
 | Asset manifest | Search/filter assets, locations and conditions; inspect reservations; generate real downloadable QR labels |
 | Bookings | Inspect required/allocated/on-site stock; create a one-asset booking; reserve free clean stock atomically |
 | Safe moves | Eight inspectable clearance checks; block donor shortages; lock a safe route; request/confirm/receive partner rentals |
@@ -81,12 +83,12 @@ This is a demonstrator, not a production multi-tenant rental system:
 - No authentication or production authorization. Anyone with the demo server link can change its sample data. Do not enter real customer data or expose an unprotected server publicly.
 - No Supabase project was supplied; the runnable demo uses a local durable JSON server and a browser-only fallback instead.
 - No live 5G slicing, network telemetry, GPS, traffic, weather, SMS or supplier API integration is claimed. Times, routes, driver capacity and quotes are seeded planning assumptions.
-- Clearance is deterministic, not LLM-powered. No manufactured AI confidence or fabricated detector results.
+- Clearance is deterministic, not LLM-powered. YOLO26 provides genuine local visual pattern recognition; its saved output guides inspection. Optional Cloudflare Workers AI provides a text briefing using current plans and summarized vision evidence, but cannot mutate inventory. Unavailable AI produces a labeled checklist, not a fabricated AI answer.
 - YOLO26n model/runtime are bundled and run locally. Stacked chairs and edge-on tables are not reliably counted; COCO has no QR, stack or linen class. QR decoding is separate. Human-confirmed counts remain authoritative.
 - The pinned YOLO26n ONNX model is included with provenance/checksum. No user warehouse photos or trained stack-specific weights were provided; physical stack accuracy is not claimed.
 - Live QR camera scanning needs camera permission and a secure context; it now uses bundled jsQR rather than browser BarcodeDetector. Uploaded QR photos and printed-code entry are always available.
 - New demo bookings reserve one asset type at a time and conservatively use only uncommitted clean warehouse stock. There is no general date-based reuse optimizer or booking-cancellation workflow.
-- Server polling is approximately two seconds for a few demo clients. This is not a 5G-latency benchmark.
+- Shared-server updates now use a real server-sent event stream with approximately two-second polling as recovery. The AI + 5G screen measures HTTP request round trips and actual peer receipt/acknowledgement. These are app timings, not certified 5G radio measurements. 5G is an operator-reported field connection; physical phone/radio testing is still required.
 - Mobile viewport emulation was tested; physical iPhone/Android hardware and venue networking still require a rehearsal.
 
 ## Deployment options
@@ -95,7 +97,11 @@ This is a demonstrator, not a production multi-tenant rental system:
 - **Shared backend:** use a Node-capable host with persistent writable storage and HTTPS. Start `npm start` with `PORT` configured.
 - Public publication requires a separate authorized deployment. No external Cloudflare or Supabase account has been modified.
 
-See `DEMO-DAY.md` for the presentation sequence and `VALIDATION.md` for test evidence.
+See `AI-5G-DEMO.md` for the live clock, concrete AI role, shared-session/5G field rehearsal, measurement limits, and documentation addendum. See `DEMO-DAY.md` for the original presentation sequence and `VALIDATION.md` for earlier test evidence. The current automated suite has 44 passing tests, including clock rollover, stream guards, real peer ACKs, and initialization/offline races.
+
+## Product and engineering handbook
+
+See [`docs/README.md`](docs/README.md) for the combined **PRD, TRD, AFD, DBD, BSD, and IPD**, provided as editable Word and PDF. The handbook is the pre-live-clock baseline; read the six-part addendum in [`AI-5G-DEMO.md`](AI-5G-DEMO.md) for the latest functionality and [`AI-5G-VALIDATION.md`](AI-5G-VALIDATION.md) for the current test evidence.
 
 ## YOLO26 + photo QR upgrade
 

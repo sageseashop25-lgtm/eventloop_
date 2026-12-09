@@ -1,3 +1,4 @@
+import {evidenceDraft,movementGuard} from './evidence.mjs';
 export class DomainError extends Error {
   constructor(message, code = 'VALIDATION', status = 422) { super(message); this.code = code; this.status = status; }
 }
@@ -19,7 +20,7 @@ export function seedState() {
    {id:'A',name:'Meridian annual dinner',type:'Corporate dinner',location:'A',day:'Friday',start:19*60,end:23*60,setup:'18:00',time:'19:00–23:00',demand:{chairs:100},status:'completed'},
    {id:'C',name:'Design council gala',type:'Gala dinner',location:'C',day:'Sunday',start:2*1440+12*60,end:2*1440+23*60,setup:'11:00',time:'12:00–23:00',demand:{chairs:80,tables:30,linens:50,tents:10},status:'confirmed'},
    {id:'D',name:'Hotel Sunday brunch',type:'Private event',location:'A',day:'Sunday',start:2*1440+9*60,end:2*1440+15*60,setup:'08:00',time:'09:00–15:00',demand:{chairs:40,tables:20},status:'confirmed'}
-  ],tasks:[],subrent:[],scans:[],processed:[],activity:[{id:'seed-1',time:'15:12',title:'Weekend clearance checked',detail:'Wedding B: 20 chairs and 20 tables still unallocated.',kind:'warning'},{id:'seed-2',time:'14:40',title:'C03 remains at Venue A',detail:'20 clean chairs · pickup window opens at 16:00.',kind:'info'},{id:'seed-3',time:'Fri 23:20',title:'L03 return not confirmed',detail:'50 linens · check loading bay with Crew 3.',kind:'warning'}]};
+  ],tasks:[],subrent:[],scans:[],evidence:[],processed:[],activity:[{id:'seed-1',time:'15:12',title:'Weekend clearance checked',detail:'Wedding B: 20 chairs and 20 tables still unallocated.',kind:'warning'},{id:'seed-2',time:'14:40',title:'C03 remains at Venue A',detail:'20 clean chairs · pickup window opens at 16:00.',kind:'info'},{id:'seed-3',time:'Fri 23:20',title:'L03 return not confirmed',detail:'50 linens · check loading bay with Crew 3.',kind:'warning'}]};
 }
 export function allocated(state,bookingId,asset) {
  return state.batches.filter(b=>b.booking===bookingId&&b.asset===asset&&b.condition==='clean').reduce((n,b)=>n+b.qty,0)+state.subrent.filter(r=>r.booking===bookingId&&r.asset===asset&&r.status!=='requested').reduce((n,r)=>n+r.qty,0);
@@ -91,6 +92,30 @@ export function applyCommand(current,command){
   case 'subrentStep':{
     const r=s.subrent.find(r=>r.id===p.id);assert(r,'Sub-rental not found.');const next={requested:'confirmed',confirmed:'delivered'}[r.status];assert(p.step===next,'Confirm the supplier before receiving the stock.');r.status=p.step;log(`Sub-rental ${p.step}`,`${r.qty} ${ASSETS[r.asset].unit} · ${r.id}`,p.step==='delivered'?'success':'info');break;
   }
+  case 'cameraEvidence':{
+    let entry;try{entry=evidenceDraft(s,p);}catch(error){assert(false,error.message);}
+    s.evidence=s.evidence||[];
+    assert(s.evidence.length<1000,'Evidence journal is full. Export a backup and reset the demo before continuing.');
+    s.evidence.unshift({...entry,id:command.id,time,epoch:s.epoch});
+    log('Camera check awaiting review',`${entry.batchId||'Unidentified batch'} · ${entry.kind} · Confirm or Fail with crew notes.`, 'info');break;
+  }
+  case 'reviewEvidence':{
+    const e=(s.evidence||[]).find(e=>e.id===p.evidenceId);assert(e,'Camera evidence not found. Rescan after reset.');
+    assert(!e.movementId,'Evidence already attached to a saved movement.');
+    assert(['confirm','fail'].includes(p.status),'Choose Confirm or Fail.');
+    assert(typeof p.notes==='string'&&p.notes.trim().length>=3&&p.notes.length<=1000,'Write crew notes (3–1000 characters).');
+    const b=s.batches.find(b=>b.id===p.batchId);assert(b,'Choose a registered batch before saving notes.');
+    const matching=e.labels.filter(l=>l.known&&l.id===b.id);
+    if(p.status==='confirm'){
+      assert(!['camera-error','photo-error'].includes(e.kind),'Camera failure cannot be confirmed. Retake or use a manual check.');
+      assert(!e.labels.length||matching.length,'Selected batch does not match any QR in this evidence.');
+      assert(Number.isInteger(p.actualCount)&&p.actualCount>=0&&p.actualCount<=10000,'Enter the actual physical count before confirming.');
+      assert(p.actualCount===b.qty,'Count differs from manifest. Choose Fail and record a discrepancy; do not confirm.');
+    }
+    assert(p.actualCount==null||(Number.isInteger(p.actualCount)&&p.actualCount>=0&&p.actualCount<=10000),'Invalid physical count.');
+    e.batchId=b.id;e.manifest=b.qty;e.status=p.status;e.notes=p.notes.trim();e.actualCount=p.actualCount??null;e.reviewed=time;
+    log(p.status==='confirm'?'Camera evidence confirmed by crew':'Camera evidence failed — review needed',`${b.id} · ${e.notes}`,p.status==='confirm'?'success':'warning');break;
+  }
   case 'scan':{
     const b=s.batches.find(b=>b.id===p.batchId);assert(b,'Batch not found. Check the printed code.','NOT_FOUND',404);
     assert(LOCATIONS[p.location]&&['packed','loaded','delivered','setup','collected','returned','cleaning','repair','verified'].includes(p.action),'Choose a valid location and movement.');
@@ -98,6 +123,8 @@ export function applyCommand(current,command){
     const permitted={packed:['W'],loaded:['VAN'],delivered:['A','B','C'],setup:['A','B','C'],returned:['W'],cleaning:['W'],repair:['W']};
     assert(!permitted[p.action]||permitted[p.action].includes(p.location),'Movement and location do not match. Use the warehouse for returns/cleaning, Van 02 for loading, or a venue for delivery.');
     if(['delivered','setup'].includes(p.action)&&b.booking){const target=s.bookings.find(x=>x.id===b.booking);assert(p.location===target?.location,'This batch is reserved for a different venue. Use the assigned destination.','WRONG_DESTINATION',409);}
+    assert(p.notes==null||(typeof p.notes==='string'&&p.notes.length<=1000),'Movement notes exceed 1000 characters.');
+    let evidence;try{evidence=movementGuard(s,b.id,p.qty,p.evidenceId,p.action);}catch(error){assert(false,error.message,'EVIDENCE_REVIEW',409);}
     const mismatch=p.qty!==b.qty;
     if(!mismatch&&p.action==='returned'&&b.booking){const booking=s.bookings.find(x=>x.id===b.booking);assert(booking?.status!=='confirmed','This batch protects an active booking. Return blocked until the booking is completed.','RESERVED',409);}
     const activeTask=s.tasks.find(t=>t.batchId===b.id&&!['delivered','cancelled'].includes(t.status));
@@ -105,7 +132,8 @@ export function applyCommand(current,command){
     if(mismatch){b.condition='unconfirmed';b.review=`Count ${p.qty} / manifest ${b.qty}. Awaiting crew confirmation.`;}
     else {b.location=p.location;b.condition=p.action==='cleaning'?'cleaning':p.action==='repair'?'repair':p.action==='returned'?'cleaning':p.action==='verified'?'clean':b.condition;if(p.action==='verified')delete b.review;}
     b.lastScan=time;b.lastAction=mismatch?'Count mismatch · awaiting crew confirmation':p.action;
-    s.scans.unshift({id:command.id,time,batchId:b.id,qty:p.qty,manifest:b.qty,location:p.location,action:p.action,mismatch});
+    s.scans.unshift({id:command.id,time,batchId:b.id,qty:p.qty,manifest:b.qty,location:p.location,action:p.action,mismatch,notes:(p.notes||'').trim(),evidenceId:evidence?.id||null,evidenceStatus:evidence?.status||null,evidenceNotes:evidence?.notes||''});
+    if(evidence)evidence.movementId=command.id;
     log(mismatch?'Count mismatch · review required':'Batch movement recorded',`${b.id} · counted ${p.qty} / manifest ${b.qty} · ${LOCATIONS[p.location].short}`,mismatch?'warning':'success');break;
   }
   case 'createBooking':{

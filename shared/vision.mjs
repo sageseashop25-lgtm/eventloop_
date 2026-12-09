@@ -19,9 +19,9 @@ export function parseYolo(data,dims,transform,threshold=.25){
  return hits;
 }
 export function identifyQR(raw,batches){
- const value=String(raw).trim(),match=/^EVENTLOOP:([A-Z0-9-]{2,32})$/i.exec(value);
+ const value=String(raw).trim(),match=/^EVENTLOOP:([A-Z0-9-]{2,96})$/i.exec(value);
  if(!match)return {raw:value,id:null,known:false,reason:'Not an EventLoop batch label'};
- const id=match[1].toUpperCase();return {raw:value,id,known:batches.some(b=>b.id===id),reason:batches.some(b=>b.id===id)?'Matched manifest':'Unknown batch: not in this manifest'};
+ const record=batches.find(b=>b.id.toUpperCase()===match[1].toUpperCase()),id=record?.id||match[1].toUpperCase();return {raw:value,id,known:!!record,reason:record?'Matched manifest':'Unknown batch: not in this manifest'};
 }
 export function uniqueQR(hits,batches){
  const seen=new Set();return hits.filter(h=>{const key=h.data.trim().toUpperCase();if(seen.has(key))return false;seen.add(key);return true;}).map(h=>({...identifyQR(h.data,batches),corners:h.corners}));
