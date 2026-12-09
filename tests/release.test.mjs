@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {releaseInfo} from '../scripts/release-info.mjs';
 import {serviceWorkerSource} from '../scripts/sw-source.mjs';
 import {formatLiveMYT} from '../shared/live.mjs';
-test('Release fingerprint is repeatable and identifies the corrected source',()=>{const a=releaseInfo();assert.deepEqual(a,releaseInfo());assert.equal(a.version,'1.1.1');assert.match(a.buildId,/^[a-f0-9]{12}$/);});
+test('Release fingerprint is repeatable and identifies the corrected source',()=>{const a=releaseInfo();assert.deepEqual(a,releaseInfo());assert.equal(a.version,'1.1.2');assert.match(a.buildId,/^[a-f0-9]{12}$/);});
 test('Clock changes each second independently of seeded event deadlines',()=>{const a=formatLiveMYT(new Date('2026-12-09T20:00:00Z')),b=formatLiveMYT(new Date('2026-12-09T20:00:01Z'));assert.notEqual(a,b);assert.match(b,/10 Dec 2026.*04:00:01 MYT/);});
 test('New shell installs even when optional model caching fails, preserving unrelated caches',async()=>{
  const listeners={},removed=[],cached=[];let skipped=false,claimed=false;

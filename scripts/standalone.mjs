@@ -16,6 +16,6 @@ writeFileSync('dist/code.html',html);writeFileSync('../EventLoop-Offline-Demo.ht
 function list(dir,base=''){return readdirSync(dir).flatMap(f=>statSync(join(dir,f)).isDirectory()?list(join(dir,f),`${base}${f}/`):[`${base}${f}`]);}
 const files=list('dist').filter(f=>!['_redirects','_headers','_routes.json','sw.js','code.html','release.json'].includes(f)).map(f=>'./'+f);
 const core=files.filter(f=>!f.startsWith('./vision/')),optional=files.filter(f=>f.startsWith('./vision/'));
-writeFileSync('dist/release.json',JSON.stringify({...release,sourceCommit:process.env.CF_PAGES_COMMIT_SHA||null,features:['live-myt-clock','administrator-instructions','qr-confirm-fail-notes','real-yolo','connected-field-proof']},null,2));
+writeFileSync('dist/release.json',JSON.stringify({...release,sourceCommit:process.env.CF_PAGES_COMMIT_SHA||null,features:['live-myt-clock','administrator-instructions','qr-confirm-fail-notes','real-yolo','connected-field-proof','cohesive-use-cases']},null,2));
 writeFileSync('dist/sw.js',serviceWorkerSource({cache:`eventloop-${release.buildId}`,core,optional}));
 console.log(`Standalone demo: ${Math.round(html.length/1024)} KB. Offline shell: ${core.length} required resources; ${optional.length} separately cached vision resources. Release ${release.version} / ${release.buildId}.`);

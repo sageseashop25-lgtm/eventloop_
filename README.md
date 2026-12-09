@@ -33,7 +33,7 @@ npm run dev
 | Screen | Working behavior |
 |---|---|
 | Overview | Schematic locations, interactive map markers, shortages, batch-level chair slots, movement feed, live MYT date/time |
-| AI + 5G demonstration | Real saved YOLO output, grounded next actions, live shared-session stream, actual HTTP probes and peer ACK checks; no fabricated radio measurement |
+| AI + 5G demonstration | Three expandable before/during/after use cases; real saved YOLO output, grounded next actions, shared-session stream, actual HTTP probes and peer ACK checks when the backend is connected; no fabricated radio measurement |
 | Operations assistant | Numbered actions, owners, stop conditions, actual pending YOLO-review context; optional genuine Workers AI briefing with labeled checklist fallback |
 | Asset manifest | Search/filter assets, locations and conditions; inspect reservations; generate real downloadable QR labels |
 | Bookings | Inspect required/allocated/on-site stock; create a one-asset booking; reserve free clean stock atomically |
@@ -97,7 +97,11 @@ This is a demonstrator, not a production multi-tenant rental system:
 - **Shared backend:** use a Node-capable host with persistent writable storage and HTTPS. Start `npm start` with `PORT` configured.
 - Public publication requires a separate authorized deployment. No external Cloudflare or Supabase account has been modified.
 
-See `AI-5G-DEMO.md` for the live clock, concrete AI role, shared-session/5G field rehearsal, measurement limits, and documentation addendum. See `DEMO-DAY.md` for the original presentation sequence and `VALIDATION.md` for earlier test evidence. The current automated suite has 49 passing tests, including clock rollover, stream guards, real peer ACKs, initialization/offline races, and corrective release/cache contracts. See `FIX-STALE-DEPLOYMENT.md` for the confirmed older deployment at eventloop-2.pages.dev and how to deploy the corrective v1.1.1 build.
+See `AI-5G-DEMO.md` for the live clock, concrete AI role, shared-session/5G field rehearsal, measurement limits, and documentation addendum. See `DEMO-DAY.md` for the original presentation sequence and `VALIDATION.md` for earlier test evidence. The current automated suite has 52 passing tests, including clock rollover, stream guards, real peer ACKs, initialization/offline races, and corrective release/cache contracts. See `FIX-STALE-DEPLOYMENT.md` for the confirmed older deployment at eventloop-2.pages.dev and how to deploy the corrective v1.1.1 build.
+
+## Three cohesive use cases
+
+Release **1.1.2** adds three expandable examples near the top of **AI + 5G demonstration** (`/#/prototype`): recover a seminar seating shortage, catch wrong equipment during delivery, and reconcile a return discrepancy before reuse. Each separates real visual AI, human decisions, mobile/shared-backend exchange and demonstrable outcomes. The examples are illustrative; opening them does not change inventory or generate AI results. See [`COHESIVE-USE-CASES.md`](COHESIVE-USE-CASES.md).
 
 ## Product and engineering handbook
 
