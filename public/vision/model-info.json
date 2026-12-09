@@ -1,0 +1,58 @@
+{
+  "model": "Ultralytics YOLO26n",
+  "task": "COCO 80-class object detection",
+  "source": "https://huggingface.co/onnx-community/yolo26n-ONNX/resolve/a8dc7e14743e1cea8ccd493bd99b4c2827de1acf/onnx/model.onnx",
+  "conversion_repository": "onnx-community/yolo26n-ONNX",
+  "revision": "a8dc7e14743e1cea8ccd493bd99b4c2827de1acf",
+  "sha256": "cda08d9440217e243e075ee839f40383c59b3f973e493f9f6c7452922a69436e",
+  "bytes": 9890454,
+  "license": "Ultralytics AGPL-3.0 or Enterprise; review before proprietary deployment",
+  "input": [
+    [
+      "pixel_values",
+      [
+        "batch_size",
+        3,
+        640,
+        640
+      ],
+      "tensor(float)"
+    ]
+  ],
+  "output": [
+    [
+      "logits",
+      [
+        "batch_size",
+        300,
+        80
+      ],
+      "tensor(float)"
+    ],
+    [
+      "pred_boxes",
+      [
+        "batch_size",
+        300,
+        4
+      ],
+      "tensor(float)"
+    ]
+  ],
+  "preprocessing": {
+    "resize": [
+      640,
+      640
+    ],
+    "pad": false,
+    "color": "RGB",
+    "layout": "NCHW",
+    "rescale": 0.00392156862745098
+  },
+  "postprocessing": {
+    "scores": "sigmoid of raw class logits, highest scoring class per query",
+    "boxes": "normalized center-x, center-y, width, height",
+    "threshold": 0.25,
+    "nms": "none; end-to-end query outputs"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+runtime/
+dist/
+.env
+.env.*
+!.env.example
+.worktrees/
+factory/jobs/
+.DS_Store
+public/vision/ort.wasm.bundle.min.mjs
+public/vision/ort-wasm-simd-threaded.mjs
+public/vision/ort-wasm-simd-threaded.wasm

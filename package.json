@@ -1,0 +1,39 @@
+{
+  "name": "eventloop-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/vision-assets.mjs && vite --host 0.0.0.0",
+    "build": "node scripts/vision-assets.mjs && vite build && node copy-html.js && node scripts/standalone.mjs",
+    "start": "node server/index.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/space-grotesk": "^5.2.10",
+    "@fontsource/space-mono": "^5.2.9",
+    "@fontsource/ubuntu": "^5.2.8",
+    "express": "4.22.1",
+    "express-rate-limit": "7.5.1",
+    "helmet": "8.1.0",
+    "jsqr": "1.4.0",
+    "lucide-react": "0.468.0",
+    "onnxruntime-web": "1.31.1",
+    "qrcode": "1.5.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "7.18.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.7.0",
+    "autoprefixer": "10.4.21",
+    "esbuild": "0.25.12",
+    "postcss": "8.5.34",
+    "tailwindcss": "3.4.19",
+    "vite": "6.4.6"
+  },
+  "overrides": {
+    "qs": "6.17.1"
+  }
+}
