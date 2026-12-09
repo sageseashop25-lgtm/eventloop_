@@ -39,6 +39,6 @@ Validated locally on 9 December 2026 (UTC), using Node 22 and Chromium. The Mala
 - No live Cloudflare AI account binding or deployed LLM response. Genuine local YOLO was tested; configured AI Function responses were tested with a test double.
 - No accuracy claim for the user's real warehouse or hidden/nested chair stacks. No user stack photo was provided.
 - No production authentication, authorization, tenant isolation, or public shared-backend release.
-- This document records local validation before publication. GitHub upload verification is recorded separately; no Cloudflare live deployment is validated here.
+- This document records local validation before the original publication. GitHub upload verification is recorded separately; no Cloudflare live deployment is validated here. See `FIX-STALE-DEPLOYMENT.md` for the subsequent confirmed stale-site diagnosis and corrective release.
 
 The current evidence demonstrates actual model execution and actual application exchange. A second tab is a peer session, not proof of a second physical device. Use `AI-5G-DEMO.md` for the physical phone rehearsal and deployment boundaries.

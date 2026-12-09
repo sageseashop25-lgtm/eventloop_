@@ -24,6 +24,7 @@ app.get('/api/state',(req,res)=>res.json(state));
 const liveLink=registerLiveLink(app,()=>state);
 app.post('/api/commands',(req,res,next)=>{try{const previous=state,nextState=applyCommand(state,req.body);save(nextState);if(nextState!==previous)liveLink.publish();res.json(state);}catch(e){next(e);}});
 app.use('/api',(req,res)=>res.status(404).json({detail:'API endpoint not found.'}));
+app.use((req,res,next)=>{if(['/','/index.html','/code.html','/sw.js','/release.json'].includes(req.path))res.setHeader('Cache-Control','no-store');next();});
 app.use(express.static(config.dist));
 app.get('*',(req,res)=>res.sendFile(resolve(config.dist,'index.html')));
 app.use((err,req,res,next)=>{const operational=err instanceof DomainError;const status=operational?err.status:err.type==='entity.parse.failed'?400:500;process.stderr.write(JSON.stringify({level:'error',requestId:req.id,code:err.code||'SERVER_ERROR'})+'\n');res.status(status).json({code:operational?err.code:'SERVER_ERROR',detail:operational?err.message:status===400?'Invalid JSON request.':'Server could not save this action. Please retry.',requestId:req.id});});

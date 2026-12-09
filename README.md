@@ -97,11 +97,11 @@ This is a demonstrator, not a production multi-tenant rental system:
 - **Shared backend:** use a Node-capable host with persistent writable storage and HTTPS. Start `npm start` with `PORT` configured.
 - Public publication requires a separate authorized deployment. No external Cloudflare or Supabase account has been modified.
 
-See `AI-5G-DEMO.md` for the live clock, concrete AI role, shared-session/5G field rehearsal, measurement limits, and documentation addendum. See `DEMO-DAY.md` for the original presentation sequence and `VALIDATION.md` for earlier test evidence. The current automated suite has 44 passing tests, including clock rollover, stream guards, real peer ACKs, and initialization/offline races.
+See `AI-5G-DEMO.md` for the live clock, concrete AI role, shared-session/5G field rehearsal, measurement limits, and documentation addendum. See `DEMO-DAY.md` for the original presentation sequence and `VALIDATION.md` for earlier test evidence. The current automated suite has 49 passing tests, including clock rollover, stream guards, real peer ACKs, initialization/offline races, and corrective release/cache contracts. See `FIX-STALE-DEPLOYMENT.md` for the confirmed older deployment at eventloop-2.pages.dev and how to deploy the corrective v1.1.1 build.
 
 ## Product and engineering handbook
 
-See [`docs/README.md`](docs/README.md) for the combined **PRD, TRD, AFD, DBD, BSD, and IPD**, provided as editable Word and PDF. The handbook is the pre-live-clock baseline; read the six-part addendum in [`AI-5G-DEMO.md`](AI-5G-DEMO.md) for the latest functionality and [`AI-5G-VALIDATION.md`](AI-5G-VALIDATION.md) for the current test evidence.
+See [`docs/README.md`](docs/README.md) for the combined **PRD, TRD, AFD, DBD, BSD, and IPD**, provided as editable Word and PDF. The handbook is the pre-live-clock baseline; read the six-part addendum in [`AI-5G-DEMO.md`](AI-5G-DEMO.md) for the latest functionality and [`AI-5G-VALIDATION.md`](AI-5G-VALIDATION.md) for the earlier validation record. `FIX-STALE-DEPLOYMENT.md` describes the latest corrective release.
 
 ## YOLO26 + photo QR upgrade
 

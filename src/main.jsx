@@ -7,6 +7,7 @@ import './readability.css';
 import './vision.css';
 import './assistance.css';
 import './prototype.css';
+import './release.css';
 import {initialize} from './store';
 class ErrorBoundary extends React.Component {
  constructor(props){super(props);this.state={failed:false};}
@@ -16,4 +17,4 @@ class ErrorBoundary extends React.Component {
 }
 createRoot(document.getElementById('root')).render(<ErrorBoundary><App/></ErrorBoundary>);
 initialize();
-if(!window.EVENTLOOP_STANDALONE&&'serviceWorker' in navigator&&import.meta.env?.PROD){navigator.serviceWorker.register('./sw.js').catch(e=>console.info('Offline shell unavailable:',e.message));}
+if(!window.EVENTLOOP_STANDALONE&&'serviceWorker' in navigator&&import.meta.env?.PROD){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>{registration.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)registration.update().catch(()=>{});});}).catch(e=>console.info('Offline shell unavailable:',e.message));}

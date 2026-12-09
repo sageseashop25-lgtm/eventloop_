@@ -1,0 +1,11 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {useStore} from './store';
+import {APP_VERSION,BUILD_ID,checkRelease,reloadLatest} from './release';
+import {Button,Icon} from './components';
+export default function ReleaseStatus(){
+ const {busy,pending}=useStore();const [checking,setChecking]=useState(false),[release,setRelease]=useState(null),[message,setMessage]=useState('');const alive=useRef(true);
+ const check=async(manual=false)=>{setChecking(true);try{const data=await checkRelease();if(!alive.current)return;setRelease(data);setMessage(data.standalone?'Downloaded files do not update automatically. Use the latest full-site URL or download the new file.':data.available?'A newer app build is available. Save your current form before reloading.':manual?'This tab matches the release served by this site. This does not prove the site uses the latest GitHub commit.':'');}catch(e){if(alive.current&&manual)setMessage(e.message);}finally{if(alive.current)setChecking(false);}};
+ useEffect(()=>{alive.current=true;check();const timer=setInterval(()=>check(),60000);const visible=()=>{if(!document.hidden)check();};document.addEventListener('visibilitychange',visible);return()=>{alive.current=false;clearInterval(timer);document.removeEventListener('visibilitychange',visible);};},[]);
+ const refresh=async()=>{if(!window.confirm('Save any unfinished form first. Reload the latest app from this site? Saved inventory and queued actions are kept.'))return;setChecking(true);try{await reloadLatest();}catch(e){setChecking(false);setMessage('Update failed: '+e.message);}};
+ return <section className="release-strip" aria-label="Application version"><span data-testid="app-version"><strong>EVENTLOOP {APP_VERSION}</strong> / BUILD {BUILD_ID}</span><span>Live clock · AI guidance · QR notes · connected-field proof</span><Button tone="text" disabled={checking} onClick={()=>check(true)} icon="RefreshCw">{checking?'Checking version…':'Check app version'}</Button>{!window.EVENTLOOP_STANDALONE&&<Button disabled={checking||busy||pending>0} onClick={refresh} icon="Download">{release?.available?'Update available — reload':'Reload latest app'}</Button>}{message&&<p role="status"><Icon name="Info" size={14}/>{message}</p>}{pending>0&&<p>Finish syncing {pending} queued action(s) before reloading.</p>}</section>;
+}
